@@ -217,7 +217,7 @@ function renderChrome() {
   $("#langSwitch").innerHTML = ["it", "en", "pt"].map((l) => `<button data-lang="${l}" class="${l === S.lang ? "on" : ""}">${l.toUpperCase()}</button>`).join("");
   $("#accountLink").classList.toggle("logged", !!S.user);
   $("#accountLink").href = S.user ? "#/account" : "#/accedi";
-  $("#footer").innerHTML = `<div class="container footer-grid">
+  $("#footer").innerHTML = `<div class="wave" aria-hidden="true" style="margin:-48px 0 40px"></div><div class="container footer-grid">
     <div><div class="logo" style="font-size:1.7rem">Ipê</div><p class="muted" style="max-width:26em">${tt.footerText}</p></div>
     <div><b>${tt.shop}</b>${Object.entries(S.categories).map(([k, v]) => `<a href="#/shop?cat=${k}">${esc(v[S.lang])}</a>`).join("")}</div>
     <div><b>${tt.help}</b><a href="#/account">${tt.account}</a><a href="#/carrello">${tt.cart}</a><span class="muted">${tt.shippingInfo}</span></div>
@@ -229,23 +229,24 @@ function renderChrome() {
 const pages = {
   home() {
     const tt = t(), ps = S.products;
-    const hero = ["edp-ipe-dourado", "burro-cupuacu", "siero-camu"].map(product).filter(Boolean);
+    const hero = ["edp-ipe-dourado", "burro-cupuacu", "edp-brisa"].map(product).filter(Boolean);
     const best = ["burro-cupuacu", "edp-ipe-dourado", "maschera-murumuru", "siero-camu"].map(product).filter(Boolean);
     const catRep = { corpo: "olio-castanha", capelli: "maschera-murumuru", viso: "siero-camu", profumi: "edp-noite" };
     return `<section class="hero"><div class="container hero-inner">
         <div><div class="eyebrow">${tt.heroEyebrow}</div><h1>${tt.heroTitle}</h1><p class="lead">${tt.heroLead}</p>
           <div class="hero-actions"><a class="btn btn-primary" href="#/shop">${tt.discover}</a><a class="btn btn-ghost" href="#/shop?cat=profumi">${tt.perfumes}</a></div></div>
         <div class="hero-art" aria-hidden="true">
-          <div class="blob" style="width:330px;height:330px;background:#f8d9a0;opacity:.55;left:12%;top:8%"></div>
-          <div class="blob" style="width:220px;height:220px;background:#f1b8c8;opacity:.6;right:4%;bottom:4%"></div>
+          <div class="blob" style="width:330px;height:330px;background:#ffd52e;opacity:.55;left:12%;top:8%"></div>
+          <div class="blob" style="width:220px;height:220px;background:#7fcdf5;opacity:.55;right:4%;bottom:4%"></div>
           ${hero[0] ? productSVG(hero[0]).replace('class="prod"', 'class="prod" style="width:210px;left:30%;top:6%"') : ""}
           ${hero[1] ? productSVG(hero[1]).replace('class="prod"', 'class="prod" style="width:180px;left:4%;bottom:0"') : ""}
           ${hero[2] ? productSVG(hero[2]).replace('class="prod"', 'class="prod" style="width:140px;right:6%;bottom:6%"') : ""}
-        </div></div></section>
+        </div></div></section><div class="wave" aria-hidden="true"></div>
       <section class="block"><div class="container">
         <div class="section-head"><h2>${tt.shopBy}</h2></div>
         <div class="cats">${Object.entries(S.categories).map(([k, v]) => { const p = product(catRep[k]) || ps.find((x) => x.cat === k);
-          return `<a class="cat-tile" href="#/shop?cat=${k}" style="${bgFor(p)}">${productSVG(p)}<span>${esc(v[S.lang])}</span></a>`; }).join("")}</div>
+          const bg = { corpo: "#ffe57a", capelli: "#bfe6fb", viso: "#fff1b3", profumi: "#8fd0f5" }[k] || "#fff1b3";
+          return `<a class="cat-tile" href="#/shop?cat=${k}" style="background:linear-gradient(160deg,${bg},#fffbea 90%)">${productSVG(p)}<span>${esc(v[S.lang])}</span></a>`; }).join("")}</div>
       </div></section>
       <section class="block" style="padding-top:0"><div class="container">
         <div class="section-head"><h2>${tt.bestsellers}</h2><a href="#/shop" class="btn-link">${tt.seeAll} →</a></div>
@@ -422,7 +423,7 @@ const after = {
       if (order.status !== "pending") { S.cart = []; saveCart(); }
       box.innerHTML = order.status === "pending"
         ? `<h1>${tt.orderSummary}</h1><div class="alert alert-info">${tt.pendingPay}</div>${orderHTML(order)}`
-        : `<svg viewBox="0 0 40 40" style="width:70px;margin:0 auto 14px"><g transform="translate(20 20)">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-10" rx="6" ry="9" fill="#e7b416" transform="rotate(${r})"/>`).join("")}<circle r="4.5" fill="#c2456b"/></g></svg>
+        : `<svg viewBox="0 0 40 40" style="width:70px;margin:0 auto 14px"><g transform="translate(20 20)">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-10" rx="6" ry="9" fill="#ffcc00" transform="rotate(${r})"/>`).join("")}<circle r="4.5" fill="#0a6fc2"/></g></svg>
            <h1>${tt.thanks}</h1><p class="muted">${esc(tt.thanksText(order.id))}</p><div style="text-align:left">${orderHTML(order)}</div>
            <a class="btn btn-primary" href="#/account" style="margin-top:14px">${tt.myOrders}</a>`;
     } catch (err) { box.innerHTML = `<div class="alert alert-error">${errMsg(err)}</div><a class="btn btn-primary" href="#/account">${tt.myOrders}</a>`; }
