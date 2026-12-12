@@ -232,33 +232,141 @@ const pages = {
     const hero = ["edp-ipe-dourado", "burro-cupuacu", "edp-brisa"].map(product).filter(Boolean);
     const best = ["burro-cupuacu", "edp-ipe-dourado", "maschera-murumuru", "siero-camu"].map(product).filter(Boolean);
     const catRep = { corpo: "olio-castanha", capelli: "maschera-murumuru", viso: "siero-camu", profumi: "edp-noite" };
-    return `<section class="hero"><div class="container hero-inner">
-        <div><div class="eyebrow">${tt.heroEyebrow}</div><h1>${tt.heroTitle}</h1><p class="lead">${tt.heroLead}</p>
-          <div class="hero-actions"><a class="btn btn-primary" href="#/shop">${tt.discover}</a><a class="btn btn-ghost" href="#/shop?cat=profumi">${tt.perfumes}</a></div></div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="blob" style="width:330px;height:330px;background:#ffd52e;opacity:.55;left:12%;top:8%"></div>
-          <div class="blob" style="width:220px;height:220px;background:#7fcdf5;opacity:.55;right:4%;bottom:4%"></div>
-          ${hero[0] ? productSVG(hero[0]).replace('class="prod"', 'class="prod" style="width:210px;left:30%;top:6%"') : ""}
-          ${hero[1] ? productSVG(hero[1]).replace('class="prod"', 'class="prod" style="width:180px;left:4%;bottom:0"') : ""}
-          ${hero[2] ? productSVG(hero[2]).replace('class="prod"', 'class="prod" style="width:140px;right:6%;bottom:6%"') : ""}
-        </div></div></section><div class="wave" aria-hidden="true"></div>
-      <section class="block"><div class="container">
-        <div class="section-head"><h2>${tt.shopBy}</h2></div>
-        <div class="cats">${Object.entries(S.categories).map(([k, v]) => { const p = product(catRep[k]) || ps.find((x) => x.cat === k);
-          const bg = { corpo: "#ffe57a", capelli: "#bfe6fb", viso: "#fff1b3", profumi: "#8fd0f5" }[k] || "#fff1b3";
-          return `<a class="cat-tile" href="#/shop?cat=${k}" style="background:linear-gradient(160deg,${bg},#fffbea 90%)">${productSVG(p)}<span>${esc(v[S.lang])}</span></a>`; }).join("")}</div>
-      </div></section>
-      <section class="block" style="padding-top:0"><div class="container">
-        <div class="section-head"><h2>${tt.bestsellers}</h2><a href="#/shop" class="btn-link">${tt.seeAll} →</a></div>
-        <div class="products">${best.map(productCard).join("")}</div>
-      </div></section>
-      <section class="block" style="padding-top:0"><div class="container"><div class="story">
-        <div><div class="eyebrow">${tt.storyEyebrow}</div><h2>${tt.storyTitle}</h2><p style="opacity:.85">${tt.storyText}</p></div>
-        <div class="ingredients">${tt.ingr.map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join("")}</div>
-      </div></div></section>
-      <section class="block" style="padding-top:0"><div class="container perks">${tt.perks.map(([a, b]) => `<div><b>${a}</b><span class="muted">${b}</span></div>`).join("")}</div></section>`;
-  },
+    const words = {
+      it: {
+        pre: "Un piccolo viaggio sensoriale nel cuore del Brasile",
+        note: "Ingredienti ispirati alla biodiversità brasiliana",
+        ribbon: ["Anima brasiliana", "Ingredienti botanici", "Profumi solari", "Piccoli rituali quotidiani"],
+        catIntro: "Trova il tuo rituale",
+        catText: "Quattro mondi da esplorare, un solo invito: prenderti un momento per te.",
+        explore: "Esplora",
+        storyTitle: "La natura del Brasile, sulla tua pelle",
+        storyText: "Dalla ricchezza della foresta amazzonica ai profumi della costa: selezioniamo ingredienti botanici che trasformano la cura di sé in un gesto semplice e sensoriale.",
+        quote: "La bellezza fiorisce quando ti prendi il tempo di sentirla.",
+        quoteLabel: "Il modo Ipê"
+      },
+      en: {
+        pre: "A sensory escape to the heart of Brazil",
+        note: "Inspired by Brazil's botanical richness",
+        ribbon: ["Brazilian soul", "Botanical ingredients", "Sun-kissed scents", "Everyday little rituals"],
+        catIntro: "Find your own ritual",
+        catText: "Four worlds to explore, with one invitation: take a little time for yourself.",
+        explore: "Explore",
+        storyTitle: "The nature of Brazil, on your skin",
+        storyText: "From the richness of the Amazon rainforest to the scents of the coast, we choose botanical ingredients that make self-care a simple, sensory ritual.",
+        quote: "Beauty blooms when you take the time to feel it.",
+        quoteLabel: "The Ipê way"
+      },
+      pt: {
+        pre: "Uma viagem sensorial ao coração do Brasil",
+        note: "Inspirado na riqueza botânica brasileira",
+        ribbon: ["Alma brasileira", "Ingredientes botânicos", "Perfumes ensolarados", "Pequenos rituais diários"],
+        catIntro: "Encontre seu ritual",
+        catText: "Quatro universos para descobrir, com um convite: reserve um momento para você.",
+        explore: "Explore",
+        storyTitle: "A natureza do Brasil na sua pele",
+        storyText: "Da riqueza da floresta amazônica aos aromas do litoral, escolhemos ingredientes botânicos que transformam o autocuidado em um gesto simples e sensorial.",
+        quote: "A beleza floresce quando você reserva um tempo para senti-la.",
+        quoteLabel: "O jeito Ipê"
+      }
+    }[S.lang] || {};
+    const portrait = "https://images.pexels.com/photos/31984625/pexels-photo-31984625.jpeg?auto=compress&cs=tinysrgb&w=1400";
+    const categoryImages = {
+      corpo: "https://images.pexels.com/photos/35533050/pexels-photo-35533050.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      capelli: portrait,
+      viso: "https://images.pexels.com/photos/30863814/pexels-photo-30863814.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      profumi: "https://images.pexels.com/photos/4385298/pexels-photo-4385298.jpeg?auto=compress&cs=tinysrgb&w=1000"
+    };
+    const ingredientImage = "https://images.pexels.com/photos/35533050/pexels-photo-35533050.jpeg?auto=compress&cs=tinysrgb&w=1200";
 
+    return `
+      <section class="hero hero-editorial">
+        <div class="hero-sun" aria-hidden="true"></div>
+        <div class="container hero-inner hero-layout">
+          <div class="hero-copy">
+            <div class="hero-overline"><span class="hero-overline-dot"></span>${tt.heroEyebrow}</div>
+            <p class="hero-pretitle">${words.pre}</p>
+            <h1>${tt.heroTitle}</h1>
+            <p class="lead">${tt.heroLead}</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#/shop">${tt.discover}<span aria-hidden="true">↗</span></a>
+              <a class="btn btn-ghost" href="#/shop?cat=profumi">${tt.perfumes}</a>
+            </div>
+            <div class="hero-note"><span class="hero-note-mark">✳</span>${words.note}</div>
+          </div>
+          <div class="hero-stage">
+            <div class="hero-photo-wrap">
+              <img src="${portrait}" alt="Ritratto di bellezza naturale tra le foglie tropicali" fetchpriority="high">
+            </div>
+            <div class="hero-sticker"><span>Brasil</span><b>♥</b><small>feito com natureza</small></div>
+            <div class="hero-product-card">
+              <div class="hero-product-icon">${hero[0] ? productSVG(hero[0]) : ""}</div>
+              <div><small>${S.lang === "pt" ? "Favorito Ipê" : S.lang === "en" ? "Ipê favourite" : "Un preferito Ipê"}</small><b>${hero[0] ? esc(hero[0].name[S.lang]) : "Ipê"}</b><span>${hero[0] ? money(hero[0].price) : ""}</span></div>
+            </div>
+            <a class="hero-photo-credit" href="https://www.pexels.com/photo/portrait-of-woman-among-greenery-in-tropical-setting-31984625/" target="_blank" rel="noopener noreferrer">Photo: Daniel Duarte / Pexels</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="brand-ribbon" aria-label="Ipê">
+        <div class="container brand-ribbon-inner">
+          ${words.ribbon.map((item, i) => `<div class="brand-ribbon-item"><span>${["✳", "❋", "✺", "✦"][i]}</span>${item}</div>`).join("")}
+        </div>
+      </section>
+
+      <section class="block category-section">
+        <div class="container">
+          <div class="editorial-section-head">
+            <div><div class="eyebrow">${tt.shopBy}</div><h2>${words.catIntro}</h2></div>
+            <p>${words.catText}</p>
+          </div>
+          <div class="category-editorial-grid">
+            ${Object.entries(S.categories).map(([k, v], i) => {
+              const p = product(catRep[k]) || ps.find((x) => x.cat === k);
+              const image = categoryImages[k] || portrait;
+              return `<a class="category-editorial-card category-${k}" href="#/shop?cat=${k}" style="--category-image:url('${image}')">
+                <div class="category-editorial-top"><span>0${i + 1} / 04</span><span class="category-arrow">↗</span></div>
+                <div class="category-editorial-bottom"><div><h3>${esc(v[S.lang])}</h3><span>${words.explore} ${p ? "· " + esc(p.name[S.lang]) : ""}</span></div></div>
+              </a>`;
+            }).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="block bestseller-section">
+        <div class="container">
+          <div class="editorial-section-head bestseller-head">
+            <div><div class="eyebrow">Ipê selection</div><h2>${tt.bestsellers}</h2></div>
+            <a href="#/shop" class="btn btn-ghost">${tt.seeAll}<span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="products">${best.map(productCard).join("")}</div>
+        </div>
+      </section>
+
+      <section class="block ingredient-section">
+        <div class="container">
+          <div class="story story-immersive">
+            <div class="story-photo-column">
+              <div class="story-photo-frame"><img src="${ingredientImage}" alt="Frutti tropicali freschi provenienti dal Brasile" loading="lazy"></div>
+              <div class="story-photo-label"><span>01</span> ${words.quoteLabel}</div>
+            </div>
+            <div class="story-copy">
+              <div class="eyebrow">${tt.storyEyebrow}</div>
+              <h2>${words.storyTitle}</h2>
+              <p>${words.storyText}</p>
+              <div class="ingredients">${tt.ingr.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+              <a class="story-link" href="#/shop">${tt.discover} <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quote-band">
+        <div class="container quote-band-inner"><span class="quote-mark">“</span><div><div class="eyebrow">${words.quoteLabel}</div><p>${words.quote}</p></div><span class="quote-flower" aria-hidden="true">✿</span></div>
+      </section>
+
+      <section class="block perks-section"><div class="container perks">${tt.perks.map(([a, b], i) => `<div class="perk-item"><span class="perk-number">0${i + 1}</span><b>${a}</b><span class="muted">${b}</span></div>`).join("")}</div></section>`;
+  },
   shop(q) {
     const cat = q.get("cat"), tt = t();
     const list = S.products.filter((p) => !cat || p.cat === cat);
